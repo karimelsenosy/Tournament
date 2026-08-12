@@ -1,0 +1,234 @@
+:root {
+  --bg-color: #0f111a; /* خلفية داكنة جداً */
+  --panel-bg: #1e2130;
+  --text-primary: #ffffff; /* أبيض ناصع للنصوص الأساسية */
+  --text-secondary: #a0a5b5; /* رمادي فاتح للنصوص الثانوية */
+  --accent-color: #00ff88; /* أخضر نيون للفائزين */
+  --match-bg: #292d3e;
+  --border-color: #4c5372; /* حدود فاتحة لتكون مرئية */
+  --danger-color: #ff5555;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background-color: var(--bg-color);
+  color: var(--text-primary);
+  padding: 20px;
+}
+
+.container {
+  display: flex;
+  flex-direction: column;
+  gap: 30px;
+}
+
+.controls-panel {
+  background-color: var(--panel-bg);
+  padding: 25px;
+  border-radius: 10px;
+  max-width: 600px;
+  margin: 0 auto;
+  width: 100%;
+  border: 1px solid var(--border-color);
+}
+
+.controls-panel h2 {
+  margin-bottom: 20px;
+  text-align: center;
+  color: var(--text-primary);
+}
+
+.form-group {
+  margin-bottom: 15px;
+}
+
+label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: bold;
+  color: var(--text-primary);
+}
+
+select,
+textarea {
+  width: 100%;
+  padding: 10px;
+  border-radius: 5px;
+  border: 1px solid var(--border-color);
+  background-color: #171924;
+  color: var(--text-primary);
+  font-size: 16px;
+}
+
+textarea::placeholder {
+  color: var(--text-secondary);
+}
+
+.buttons-group {
+  display: flex;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+button {
+  flex: 1;
+  background-color: var(--accent-color);
+  color: #000;
+  font-weight: bold;
+  font-size: 16px;
+  padding: 12px;
+  cursor: pointer;
+  border: none;
+  border-radius: 5px;
+  transition: 0.3s;
+}
+
+button:hover {
+  filter: brightness(1.1);
+}
+
+.danger-btn {
+  background-color: var(--danger-color);
+  color: white;
+}
+
+.bracket-viewer {
+  background-color: var(--panel-bg);
+  padding: 20px;
+  border-radius: 10px;
+  overflow-x: auto;
+  border: 1px solid var(--border-color);
+}
+
+.bracket-viewer h2 {
+  color: var(--accent-color);
+  margin-bottom: 15px;
+}
+
+.bracket-container {
+  display: flex;
+  gap: 40px;
+  padding: 10px 0;
+  min-width: max-content;
+}
+
+.round {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 20px;
+}
+
+.match {
+  background-color: var(--match-bg);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  width: 200px;
+  min-width: 200px; /* إجبار العنصر على عدم الانكماش */
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+}
+
+.player {
+  padding: 12px;
+  border-bottom: 1px solid var(--border-color);
+  cursor: pointer;
+  transition: 0.2s;
+  user-select: none;
+  color: var(--text-primary);
+  font-weight: 500;
+
+  /* الخصائص الجديدة لمنع التداخل */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.warning-btn {
+    background-color: #ffb84d;
+    color: #000;
+}
+
+.warning-btn:hover {
+    background-color: #ffa31a;
+}
+.player:last-child {
+  border-bottom: none;
+}
+.player:hover:not(.empty, .bye) {
+  background-color: #393e54;
+}
+
+.player.winner {
+  background-color: rgba(0, 255, 136, 0.15);
+  color: var(--accent-color);
+  font-weight: bold;
+}
+
+.player.loser {
+  opacity: 0.4;
+  text-decoration: line-through;
+  color: var(--text-secondary);
+}
+
+.player.bye {
+  color: var(--text-secondary);
+  font-style: italic;
+  cursor: not-allowed;
+}
+.player.empty {
+  color: var(--text-secondary);
+  cursor: default;
+}
+
+.hidden {
+  display: none !important;
+}
+/* تنسيقات بطل البطولة */
+.champion-box {
+  background: linear-gradient(135deg, #ffd700 0%, #b8860b 100%);
+  color: #000;
+  padding: 20px 50px;
+  border-radius: 8px;
+  font-size: 24px;
+  font-weight: 900;
+  position: relative;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.4);
+  animation: goldPulse 2s infinite;
+  display: inline-block;
+  margin-top: 20px;
+}
+
+.champion-tag {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #1e2130;
+  color: #ffd700;
+  font-size: 12px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  border: 1px solid #ffd700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  white-space: nowrap;
+}
+
+@keyframes goldPulse {
+  0% {
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+  }
+  50% {
+    box-shadow: 0 0 25px rgba(255, 215, 0, 0.8);
+  }
+  100% {
+    box-shadow: 0 0 10px rgba(255, 215, 0, 0.4);
+  }
+}

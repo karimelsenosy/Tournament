@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tournament Bracket System</title>
+    <link rel="stylesheet" href="css/all.min.css">
+    <link rel="stylesheet" href="css/bootstrap.min.css">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="controls-panel">
+            <h2>بطولة فتوح الدولية</h2>
+
+            <div class="form-group">
+                <label for="bracket-size">حجم البطولة:</label>
+                <select id="bracket-size">
+                    <option value="16">16</option>
+                    <option value="32">32</option>
+                    <option value="64">64</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="bracket-type">نظام البطولة:</label>
+                <select id="bracket-type">
+                    <option value="single">خروج المغلوب (Single Elimination)</option>
+                    <option value="double">فرصتين (Double Elimination)</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="participants">أسماء المشاركين:</label>
+                <textarea id="participants" rows="6" placeholder="أدخل الأسماء هنا..."></textarea>
+            </div>
+
+           <div class="buttons-group">
+                <button onclick="generateTournament()">إنشاء بطولة جديدة</button>
+                <button class="warning-btn" onclick="undoLastAction()">تراجع (Undo)</button>
+                <button class="danger-btn" onclick="clearTournament()">مسح البطولة</button>
+            </div>
+        </div>
+
+        <div class="bracket-viewer">
+            <h2>شجرة الفائزين (Winners Bracket)</h2>
+            <div id="winners-bracket" class="bracket-container"></div>
+        </div>
+
+        <div id="losers-section" class="bracket-viewer hidden">
+            <h2>شجرة الخاسرين (Losers Bracket)</h2>
+            <div id="losers-bracket" class="bracket-container"></div>
+        </div>
+
+        <div id="grand-final-section" class="bracket-viewer hidden">
+            <h2>النهائي الكبير (Grand Final)</h2>
+            <div id="grand-final-bracket" class="bracket-container"></div>
+        </div>
+        <div id="champion-section" class="bracket-viewer hidden" style="text-align: center; border-color: #FFD700;">
+            <h2 style="color: #FFD700;">🏆 بطل البطولة 🏆</h2>
+            <div id="champion-container" class="bracket-container" style="justify-content: center;">
+            </div>
+        </div>
+    </div>
+
+    <script src="js/bootstrap.bundle.min.js"></script>
+    <script src="js/index.js"></script>
+</body>
+
+</html>
