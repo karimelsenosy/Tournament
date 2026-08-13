@@ -3,6 +3,7 @@ let tournamentState = {
   isActive: false,
   type: "single",
   size: 16,
+  pendingPlayers: [], // القائمة الجديدة الخاصة بالقرعة
   winnersBracket: [],
   losersBracket: [],
   grandFinal: [],
@@ -53,6 +54,7 @@ function generateTournament() {
     isActive: false,
     type: type,
     size: size,
+    pendingPlayers: [],
     winnersBracket: [],
     losersBracket: [],
     grandFinal: [],
@@ -66,11 +68,11 @@ function generateTournament() {
     players.push("BYE");
   }
 
-  // خلط عشوائي للأسماء (Shuffle)
-  players = players.sort(() => Math.random() - 0.5);
+  // نحتفظ بالأسماء في قائمة الانتظار للسحب العشوائي لاحقاً
+  tournamentState.pendingPlayers = [...players];
 
-  // بناء الهياكل بناءً على نوع البطولة
-  buildWinnersBracket(players);
+  // بناء الهياكل بناءً على نوع البطولة وحجمها وتكون البداية فارغة
+  buildWinnersBracket(size);
   if (type === "double") {
     buildLosersBracket(size);
     buildGrandFinal();
@@ -79,23 +81,20 @@ function generateTournament() {
   // تفعيل البطولة
   tournamentState.isActive = true;
 
-  // تصعيد اللاعبين الذين يواجهون BYE تلقائياً في الدور الأول
-  processByesInWinners();
-
   // حفظ في Local Storage ورسم الواجهة
   saveState();
   renderAllBrackets();
 }
 
-function buildWinnersBracket(players) {
+function buildWinnersBracket(size) {
   let bracket = [];
-  const totalRounds = Math.log2(players.length);
+  const totalRounds = Math.log2(size);
 
   let firstRound = [];
-  for (let i = 0; i < players.length; i += 2) {
+  for (let i = 0; i < size; i += 2) {
     firstRound.push({
-      p1: players[i],
-      p2: players[i + 1],
+      p1: null, // تبدأ فارغة لتعبئتها من القرعة
+      p2: null,
       winner: null,
       loser: null,
     });
@@ -104,7 +103,7 @@ function buildWinnersBracket(players) {
 
   for (let r = 1; r < totalRounds; r++) {
     let round = [];
-    for (let m = 0; m < players.length / Math.pow(2, r + 1); m++) {
+    for (let m = 0; m < size / Math.pow(2, r + 1); m++) {
       round.push({ p1: null, p2: null, winner: null, loser: null });
     }
     bracket.push(round);
@@ -161,6 +160,75 @@ function startGrandFinalReset(firstMatch) {
   }
 }
 
+// ----------------------------------------------------
+// دوال عجلة القرعة (Spin)
+// ----------------------------------------------------
+let spinInterval;
+let selectedPendingIndex = -1;
+
+function startSpin() {
+  if (!tournamentState.pendingPlayers || tournamentState.pendingPlayers.length === 0) return;
+  
+  const spinBtn = document.getElementById("spin-btn");
+  const confirmBtn = document.getElementById("confirm-spin-btn");
+  const spinResult = document.getElementById("spin-result");
+
+  spinBtn.disabled = true;
+  confirmBtn.classList.add("hidden");
+
+  let ticks = 0;
+  // تأثير تقليب الأسماء
+  spinInterval = setInterval(() => {
+      const randomIndex = Math.floor(Math.random() * tournamentState.pendingPlayers.length);
+      spinResult.textContent = tournamentState.pendingPlayers[randomIndex];
+      ticks++;
+
+      if (ticks > 15) { // إيقاف الـ Spin بعد 15 لفة سريعة
+          clearInterval(spinInterval);
+          selectedPendingIndex = randomIndex;
+          confirmBtn.classList.remove("hidden");
+      }
+  }, 100);
+}
+
+function confirmSpin() {
+  // سحب اللاعب من القائمة وحذفه منها حتى لا يظهر مجدداً
+  const player = tournamentState.pendingPlayers.splice(selectedPendingIndex, 1)[0];
+  
+  // إعادة ضبط الواجهة
+  document.getElementById("spin-result").textContent = "؟";
+  document.getElementById("confirm-spin-btn").classList.add("hidden");
+  document.getElementById("spin-btn").disabled = false;
+
+  // وضع اللاعب في أول مكان فارغ
+  placePlayerInBracket(player);
+
+  // التحقق مما إذا انتهت القرعة
+  if (tournamentState.pendingPlayers.length === 0) {
+      document.getElementById("spin-section").classList.add("hidden");
+      // بعد نزول جميع الأسماء، نقوم بمعالجة الـ BYE تلقائياً
+      processByesInWinners();
+  }
+
+  saveState();
+  renderAllBrackets();
+}
+
+function placePlayerInBracket(playerName) {
+  const firstRound = tournamentState.winnersBracket[0];
+  for (let i = 0; i < firstRound.length; i++) {
+      if (!firstRound[i].p1) {
+          firstRound[i].p1 = playerName;
+          return;
+      }
+      if (!firstRound[i].p2) {
+          firstRound[i].p2 = playerName;
+          return;
+      }
+  }
+}
+// ----------------------------------------------------
+
 function processByesInWinners() {
   tournamentState.winnersBracket[0].forEach((match, matchIndex) => {
     if (match.p1 === "BYE" && match.p2 !== "BYE")
@@ -171,6 +239,7 @@ function processByesInWinners() {
       advancePlayer("winners", 0, matchIndex, "BYE", "BYE");
   });
 }
+
 function undoLastAction() {
   if (tournamentState.history && tournamentState.history.length > 0) {
     // استرجاع آخر حالة محفوظة
@@ -186,6 +255,7 @@ function undoLastAction() {
     alert("لا يوجد خطوات سابقة للتراجع عنها!");
   }
 }
+
 // دالة متقدمة للتعامل مع الفوز والخسارة وتوجيه اللاعبين
 function advancePlayer(
   bracketType,
@@ -272,6 +342,7 @@ function advancePlayer(
   saveState();
   renderAllBrackets();
 }
+
 function checkAutoAdvance(bracketType, roundIndex, matchIndex) {
   let bracket =
     tournamentState[
@@ -290,7 +361,7 @@ function checkAutoAdvance(bracketType, roundIndex, matchIndex) {
     }
   }
 }
-// لاحظ أننا أضفنا matchIndex كمعامل جديد
+
 function dropLoserToBracket(winnerRoundIndex, matchIndex, loserName) {
   let targetLoserRound = winnerRoundIndex === 0 ? 0 : winnerRoundIndex * 2 - 1;
   let bracket = tournamentState.losersBracket;
@@ -317,6 +388,16 @@ function dropLoserToBracket(winnerRoundIndex, matchIndex, loserName) {
 
 // دوال الرسم (Rendering)
 function renderAllBrackets() {
+  // إظهار أو إخفاء قسم القرعة بناءً على وجود لاعبين في الانتظار
+  const spinSection = document.getElementById("spin-section");
+  if (spinSection) {
+      if (tournamentState.pendingPlayers && tournamentState.pendingPlayers.length > 0) {
+          spinSection.classList.remove("hidden");
+      } else {
+          spinSection.classList.add("hidden");
+      }
+  }
+
   renderBracketDOM(
     tournamentState.winnersBracket,
     "winners-bracket",
@@ -420,7 +501,6 @@ function createPlayerElement(
     }
 
     // إمكانية الضغط إذا لم تكن المباراة قد انتهت
-    // شلنا شرط منع الضغط لو الخصم BYE
     if (playerName !== "BYE" && !match.winner && match.p1 && match.p2) {
       div.onclick = () => {
         const loserName = playerName === match.p1 ? match.p2 : match.p1;

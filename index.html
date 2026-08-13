@@ -43,6 +43,17 @@
                 <button class="danger-btn" onclick="clearTournament()">مسح البطولة</button>
             </div>
         </div>
+        <!-- قسم عجلة القرعة -->
+        <div id="spin-section" class="controls-panel hidden" style="margin-top: 20px; text-align: center;">
+            <h2 style="color: var(--accent-color);">عجلة القرعة 🎲</h2>
+            <div class="spin-container" style="display: flex; flex-direction: column; align-items: center; gap: 15px;">
+                <div id="spin-result" class="match" style="padding: 20px; font-size: 24px; font-weight: bold; width: 100%; text-align: center; justify-content: center; height: 80px; margin: 0 auto;">؟</div>
+                <div style="display: flex; gap: 10px; width: 100%;">
+                    <button id="spin-btn" onclick="startSpin()">سحب اسم (Spin)</button>
+                    <button id="confirm-spin-btn" class="hidden" style="background-color: #007bff; color: white;" onclick="confirmSpin()">تأكيد (OK)</button>
+                </div>
+            </div>
+        </div>
 
         <div class="bracket-viewer">
             <h2>شجرة الفائزين (Winners Bracket)</h2>
